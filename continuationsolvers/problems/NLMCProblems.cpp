@@ -24,8 +24,12 @@ void GeneralNLMCProblem::Init(HYPRE_BigInt *dofOffsetsx_,
   xyoffsets[1] = dimx;
   xyoffsets[2] = dimy;
   xyoffsets.PartialSum();
-  MPI_Allreduce(&dimx, &dimxglb, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
-  MPI_Allreduce(&dimy, &dimyglb, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+  HYPRE_BigInt dimx_hypre = dimx;
+  HYPRE_BigInt dimy_hypre = dimy;
+  MPI_Allreduce(&dimx_hypre, &dimxglb, 1, HYPRE_MPI_BIG_INT, MPI_SUM,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(&dimy_hypre, &dimyglb, 1, HYPRE_MPI_BIG_INT, MPI_SUM,
+                MPI_COMM_WORLD);
 }
 
 GeneralNLMCProblem::~GeneralNLMCProblem() {
@@ -171,7 +175,9 @@ void EqualityConstrainedHomotopyProblem::SetSizes(int dimu, int dimc) {
   std::unique_ptr<HYPRE_BigInt[]> cOffsets =
       std::make_unique<HYPRE_BigInt[]>(2);
   HYPRE_BigInt cOffset = 0;
-  MPI_Scan(&dimc, &cOffset, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+  HYPRE_BigInt dimc_hypre = dimc;
+  MPI_Scan(&dimc_hypre, &cOffset, 1, HYPRE_MPI_BIG_INT, MPI_SUM,
+           MPI_COMM_WORLD);
   cOffset -= dimc;
   cOffsets[0] = cOffset;
   cOffsets[1] = cOffsets[0] + dimc;
@@ -536,7 +542,9 @@ void InequalityConstrainedHomotopyProblem::SetSizes(int dimu, int dimc) {
   std::unique_ptr<HYPRE_BigInt[]> cOffsets =
       std::make_unique<HYPRE_BigInt[]>(2);
   HYPRE_BigInt cOffset = 0;
-  MPI_Scan(&dimc, &cOffset, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+  HYPRE_BigInt dimc_hypre = dimc;
+  MPI_Scan(&dimc_hypre, &cOffset, 1, HYPRE_MPI_BIG_INT, MPI_SUM,
+           MPI_COMM_WORLD);
   cOffset -= dimc;
   cOffsets[0] = cOffset;
   cOffsets[1] = cOffsets[0] + dimc;
